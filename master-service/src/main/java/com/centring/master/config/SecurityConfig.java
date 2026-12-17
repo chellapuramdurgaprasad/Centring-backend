@@ -54,7 +54,8 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(
                                 "/api/v1/masters/register",
-                                "/api/v1/masters/login"
+                                "/api/v1/masters/login",
+                                "/api/v1/masters/refresh"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
