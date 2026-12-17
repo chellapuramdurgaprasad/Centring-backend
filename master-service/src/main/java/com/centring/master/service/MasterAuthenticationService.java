@@ -16,4 +16,6 @@ public interface MasterAuthenticationService {
     void changePassword(UUID userId, MasterChangePasswordRequest request);
 
     MasterRefreshTokenResponse refreshAccessToken(MasterRefreshTokenRequest request);
+
+    void logout(MasterRefreshTokenRequest request);
 }

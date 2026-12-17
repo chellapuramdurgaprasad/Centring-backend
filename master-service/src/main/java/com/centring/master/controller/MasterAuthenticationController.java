@@ -63,4 +63,13 @@ public class MasterAuthenticationController {
         return ResponseEntity.ok(response);
     }
 
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(
+            @Valid @RequestBody MasterRefreshTokenRequest request) {
+
+        masterAuthenticationService.logout(request);
+
+        return ResponseEntity.ok("Logout successful");
+    }
+
 }

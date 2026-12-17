@@ -286,4 +286,33 @@ public class MasterAuthenticationServiceImpl
     }
 
 
+    @Override
+    @Transactional
+    public void logout(MasterRefreshTokenRequest request) {
+
+        // 1. Hash the received Refresh Token
+        String tokenHash =
+                refreshTokenService.hashRefreshToken(
+                        request.getRefreshToken()
+                );
+
+        // 2. Get current UTC time
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+
+        // 3. Revoke the active Refresh Token
+        int revokedCount = masterRefreshTokenRepository.revokeIfActive(
+                tokenHash,
+                now
+        );
+
+        // 4. Check whether revocation succeeded
+        if (revokedCount != 1) {
+            throw new BadCredentialsException(
+                    "Invalid, expired or already revoked refresh token"
+            );
+        }
+    }
+
+
+
 }
