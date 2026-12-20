@@ -58,13 +58,13 @@ public class MasterRegistrationServiceImpl implements MasterRegistrationService 
         }
 
         // 2. Generate organization code
-        String organizationCode =
-                codeGenerator.generateOrganizationCode(request.getStateCode());
+//        String organizationCode =
+//                codeGenerator.generateOrganizationCode(request.getStateCode());
 
         // 3. Create organization
         MasterOrganization organization = new MasterOrganization();
 
-        organization.setOrganizationCode(organizationCode);
+        organization.setOrganizationCode(request.getStateCode());
         organization.setOrganizationName(request.getOrganizationName());
         organization.setUnionName(request.getUnionName());
         organization.setOwnerName(
@@ -73,7 +73,7 @@ public class MasterRegistrationServiceImpl implements MasterRegistrationService 
         );
         organization.setMobileNumber(request.getMobileNumber());
         organization.setEmail(request.getEmail());
-        organization.setStateCode(request.getStateCode().toUpperCase());
+        organization.setStateCode(request.getStateCode());
         organization.setDistrictCode(request.getDistrictCode());
         organization.setAddress(request.getAddress());
         organization.setOrganizationStatus("ACTIVE");
@@ -118,7 +118,7 @@ public class MasterRegistrationServiceImpl implements MasterRegistrationService 
                 new MasterRegistrationResponse();
 
         response.setOrganizationId(savedOrganization.getOrganizationId());
-        response.setOrganizationCode(organizationCode);
+        response.setOrganizationCode(request.getStateCode());
         response.setOrganizationName(savedOrganization.getOrganizationName());
         response.setUserId(savedUser.getUserId());
         response.setOwnerName(savedOrganization.getOwnerName());
@@ -128,3 +128,9 @@ public class MasterRegistrationServiceImpl implements MasterRegistrationService 
         return response;
     }
 }
+
+// Hyderabad => id
+// registration => id
+// Telanagna => 35 => Nizamabad => NZB
+
+//

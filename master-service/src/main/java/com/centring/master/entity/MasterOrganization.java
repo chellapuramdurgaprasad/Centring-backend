@@ -15,10 +15,8 @@ import java.util.UUID;
 public class MasterOrganization {
 
     @Id
-    @JdbcTypeCode(SqlTypes.BINARY)
     @Column(
             name = "organization_id",
-            columnDefinition = "BINARY(16)",
             nullable = false,
             updatable = false
     )

@@ -15,8 +15,7 @@ import java.util.UUID;
 public class MasterUserRole {
 
     @Id
-    @JdbcTypeCode(org.hibernate.type.SqlTypes.BINARY)
-    @Column(name = "user_id", columnDefinition = "BINARY(16)")
+    @Column(name = "user_id")
     private UUID userId;
 
     @Id

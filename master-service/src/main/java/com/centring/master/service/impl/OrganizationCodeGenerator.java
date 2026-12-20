@@ -19,11 +19,11 @@ public class OrganizationCodeGenerator {
     @Transactional
     public String generateOrganizationCode(String stateCode) {
 
-        if (stateCode == null || !stateCode.trim().matches("[A-Za-z]{2}")) {
-            throw new IllegalArgumentException(
-                    "Valid two-letter state code is required"
-            );
-        }
+//        if (stateCode == null || !stateCode.trim().matches("[A-Za-z]{2}")) {
+//            throw new IllegalArgumentException(
+//                    "Valid two-letter state code is required"
+//            );
+//        }
 
         String normalizedStateCode =
                 stateCode.trim().toUpperCase(Locale.ROOT);

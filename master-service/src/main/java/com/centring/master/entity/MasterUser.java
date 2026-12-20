@@ -15,16 +15,14 @@ import java.util.UUID;
 public class MasterUser {
 
     @Id
-    @JdbcTypeCode(SqlTypes.BINARY)
     @Column(
             name = "user_id",
-            columnDefinition = "BINARY(16)",
             nullable = false,
             updatable = false
     )
     private UUID userId;
 
-    @Column(name = "organization_id", nullable = false, columnDefinition = "BINARY(16)")
+    @Column(name = "organization_id", nullable = false)
     private UUID organizationId;
 
     @Column(name = "first_name", nullable = false, length = 100)
