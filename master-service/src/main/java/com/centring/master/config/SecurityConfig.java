@@ -107,7 +107,8 @@ public class SecurityConfig {
                                 "/api/v1/masters/register",
                                 "/api/v1/masters/login",
                                 "/api/v1/masters/refresh",
-                                "/api/v1/masters/logout"
+                                "/api/v1/masters/logout",
+                                "/api/states"
                         ).permitAll()
 
                         // All other endpoints require JWT authentication
