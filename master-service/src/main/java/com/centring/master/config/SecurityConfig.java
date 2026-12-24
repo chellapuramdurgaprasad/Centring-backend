@@ -109,6 +109,7 @@ public class SecurityConfig {
                                 "/api/v1/masters/refresh",
                                 "/api/v1/masters/logout",
                                 "/api/states",
+                                "/api/v1/masters/auth/me",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui.html"

@@ -2,14 +2,15 @@
 package com.centring.master.security;
 
 import io.jsonwebtoken.Claims;
-
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -25,12 +26,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
 
+    private static final Logger log =
+            LoggerFactory.getLogger(JwtAuthenticationFilter.class);
+
     public JwtAuthenticationFilter(JwtService jwtService) {
         this.jwtService = jwtService;
     }
-
-    private static final Logger log =
-            LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -44,60 +45,69 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
 
-        String authHeader = request.getHeader("Authorization");
+        // 1. Extract JWT from HttpOnly cookie
+        String token = null;
 
-        log.info("JWT Filter executed for: {}", request.getRequestURI());
+        Cookie[] cookies = request.getCookies();
 
-        log.info("Authorization header present: {}",
-                authHeader != null && authHeader.startsWith("Bearer "));
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("accessToken".equals(cookie.getName())) {
+                    token = cookie.getValue();
+                    break;
+                }
+            }
+        }
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        // 2. Continue if cookie is missing
+        if (token == null || token.isBlank()) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String token = authHeader.substring(7);
+        try {
+            // 3. Validate JWT
+            if (jwtService.isTokenValid(token)
+                    && SecurityContextHolder.getContext()
+                    .getAuthentication() == null) {
 
-        boolean valid = jwtService.isTokenValid(token);
+                Claims claims = jwtService.extractClaims(token);
 
-        log.info("JWT token valid: {}", valid);
+                // 4. Extract claims
+                UUID userId = UUID.fromString(claims.getSubject());
 
-        if (valid
-                && SecurityContextHolder.getContext().getAuthentication() == null) {
+                UUID organizationId = UUID.fromString(
+                        claims.get("organizationId", String.class)
+                );
 
-            log.info("Existing authentication: {}",
-                    SecurityContextHolder.getContext().getAuthentication());
+                String role = claims.get("role", String.class);
 
-            Claims claims = jwtService.extractClaims(token);
+                // 5. Create authentication
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(
+                                userId,
+                                null,
+                                List.of(
+                                        new SimpleGrantedAuthority("ROLE_" + role)
+                                )
+                        );
 
-            UUID userId = UUID.fromString(claims.getSubject());
+                authentication.setDetails(organizationId);
 
-            UUID organizationId = UUID.fromString(
-                    claims.get("organizationId", String.class)
-            );
-
-            String role = claims.get("role", String.class);
-
-            UsernamePasswordAuthenticationToken authentication =
-                    new UsernamePasswordAuthenticationToken(
-                            userId,
-                            null,
-                            List.of(new SimpleGrantedAuthority("ROLE_" + role))
-                    );
-
-            authentication.setDetails(organizationId);
-
-            SecurityContextHolder.getContext()
-                    .setAuthentication(authentication);
-
-            log.info("JWT authentication successfully set: {}",
-                    SecurityContextHolder.getContext()
-                            .getAuthentication().isAuthenticated());
-        }
-        log.info("Authentication before continuing: {}",
+                // 6. Set authentication globally
                 SecurityContextHolder.getContext()
-                        .getAuthentication());
+                        .setAuthentication(authentication);
 
+            }
+
+        } catch (Exception exception) {
+            log.warn("JWT authentication failed: {}",
+                    exception.getClass().getSimpleName());
+
+            SecurityContextHolder.clearContext();
+        }
+
+        // 7. Continue filter chain
         filterChain.doFilter(request, response);
     }
 }
