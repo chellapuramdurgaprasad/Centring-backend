@@ -8,12 +8,15 @@ import com.centring.master.dto.response.MasterLoginPayload;
 import com.centring.master.dto.response.MasterLoginResponse;
 import com.centring.master.dto.response.MasterRefreshTokenResponse;
 import com.centring.master.security.AuthCookieService;
+import com.centring.master.security.JwtService;
 import com.centring.master.service.MasterAuthenticationService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Map;
 import java.util.UUID;
@@ -25,13 +28,17 @@ public class MasterAuthenticationController {
     private final MasterAuthenticationService
             masterAuthenticationService;
     private final AuthCookieService authCookieService;
+    private final JwtService jwtService;
+    private static final Logger log =
+            LoggerFactory.getLogger(MasterAuthenticationController.class);
 
     public MasterAuthenticationController(
-            MasterAuthenticationService masterAuthenticationService, AuthCookieService authCookieService) {
+            MasterAuthenticationService masterAuthenticationService, AuthCookieService authCookieService, JwtService jwtService) {
 
         this.masterAuthenticationService =
                 masterAuthenticationService;
         this.authCookieService = authCookieService;
+        this.jwtService = jwtService;
     }
 
     @PostMapping("/login")
@@ -93,11 +100,17 @@ public class MasterAuthenticationController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/logout")
+    @PostMapping("auth/logout")
     public ResponseEntity<String> logout(
-            @Valid @RequestBody MasterRefreshTokenRequest request) {
+            @CookieValue(
+                    value = "refreshToken",
+                    required = false
+            ) String refreshToken,
+            HttpServletResponse httpResponse) {
 
+        MasterRefreshTokenRequest request = new MasterRefreshTokenRequest(refreshToken);
         masterAuthenticationService.logout(request);
+        authCookieService.clearAuthCookies(httpResponse);
 
         return ResponseEntity.ok("Logout successful");
     }

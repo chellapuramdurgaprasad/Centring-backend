@@ -8,6 +8,10 @@ public class MasterRefreshTokenRequest {
     @NotBlank(message = "Refresh token is required")
     private String refreshToken;
 
+    public MasterRefreshTokenRequest(String refreshToken) {
+        this.refreshToken = refreshToken;
+    }
+
     public String getRefreshToken() {
         return refreshToken;
     }
